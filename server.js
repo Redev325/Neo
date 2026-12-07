@@ -46,13 +46,12 @@ app.post("/api/apps/:appId/analytics/*", (req, res) => res.status(204).end());
 app.post("/api/app-logs/:appId/*", (req, res) => res.status(204).end());
 app.all("/api/*", (req, res) => { if (req.method === "GET") res.json([]); else res.status(204).end(); });
 
-function sendIndexWithBrowserEnhancer(req, res, next) {
+function sendIndexWithCardOverride(req, res, next) {
   const indexPath = path.join(__dirname, "index.html");
   fs.readFile(indexPath, "utf8", (err, html) => {
     if (err) return next(err);
-    const scripts = '<script src="/browser-enhancer.js?v=15"></script><script src="/explore-card-override.js?v=154"></script>';
-    // Always inject every browser helper. Previously, finding an existing
-    // explore-card-override script caused the other two scripts to be skipped.
+    const scripts = '<script src="/explore-card-override.js?v=174"></script>';
+    // Remove stale helper tags and inject the current Explore card override once.
     let injected = html
       .replace(/<script[^>]+browser-enhancer\.js[^>]*><\/script>/gi, '')
       .replace(/<script[^>]+explore-card-override\.js[^>]*><\/script>/gi, '');
@@ -62,8 +61,8 @@ function sendIndexWithBrowserEnhancer(req, res, next) {
   });
 }
 
-app.get("/", sendIndexWithBrowserEnhancer);
-app.get("/Browser", sendIndexWithBrowserEnhancer);
+app.get("/", sendIndexWithCardOverride);
+app.get("/Browser", sendIndexWithCardOverride);
 
 app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
@@ -86,7 +85,7 @@ app.use(express.static(staticRoot, { setHeaders(res, filePath) {
   else if (/\.(js|css|webp|png|woff2|svg)$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
 } }));
 
-app.get("*", sendIndexWithBrowserEnhancer);
+app.get("*", sendIndexWithCardOverride);
 
 const port = process.env.PORT || 3000;
 app.listen(port, "0.0.0.0", () => {
