@@ -2,8 +2,8 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 
-const proxyHandler = require("./api/proxy.js");
-const searchHandler = require("./api/search.js");
+const proxyHandler = require("./handlers/remote-content.js");
+const searchHandler = require("./handlers/search.js");
 
 const app = express();
 app.disable("x-powered-by");
